@@ -3,6 +3,9 @@ package com.example.service;
 import com.example.bean.FoodRequest;
 import com.example.bean.FoodResponse;
 import com.example.dao.FoodDao;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,6 +20,11 @@ public class FoodServiceImpl implements FoodService {
   }
 
   @Override
+  @Caching(evict = {
+      @CacheEvict(value = "foodAll", allEntries = true, condition = "#result == 'inserted' || #result == 'updated'"),
+      @CacheEvict(value = "foodOne", allEntries = true, condition = "#result == 'inserted' || #result == 'updated'"),
+      @CacheEvict(value = "foodSearch", allEntries = true, condition = "#result == 'inserted' || #result == 'updated'")
+  })
   public String saveOrUpdate(String foodType, FoodRequest request) {
     if (foodType == null || foodType.isBlank() || request == null) {
       return "invalid";
@@ -32,6 +40,11 @@ public class FoodServiceImpl implements FoodService {
   }
 
   @Override
+  @Caching(evict = {
+      @CacheEvict(value = "foodAll", allEntries = true, condition = "#result"),
+      @CacheEvict(value = "foodOne", allEntries = true, condition = "#result"),
+      @CacheEvict(value = "foodSearch", allEntries = true, condition = "#result")
+  })
   public boolean delete(String foodType) {
     if (foodType == null || foodType.isBlank()) {
       return false;
@@ -40,6 +53,7 @@ public class FoodServiceImpl implements FoodService {
   }
 
   @Override
+  @Cacheable(value = "foodOne", key = "#foodType", unless = "#result == null")
   public FoodResponse queryOne(String foodType) {
     if (foodType == null || foodType.isBlank()) {
       return null;
@@ -48,11 +62,13 @@ public class FoodServiceImpl implements FoodService {
   }
 
   @Override
+  @Cacheable(value = "foodAll")
   public List<FoodResponse> queryAll() {
     return foodDao.findAll();
   }
 
   @Override
+  @Cacheable(value = "foodSearch", key = "#keyword == null ? '' : #keyword.trim().toLowerCase()")
   public List<FoodResponse> search(String keyword) {
     return foodDao.search(keyword);
   }
