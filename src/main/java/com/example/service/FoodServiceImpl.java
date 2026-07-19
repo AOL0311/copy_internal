@@ -2,6 +2,7 @@ package com.example.service;
 
 import com.example.bean.FoodRequest;
 import com.example.bean.FoodResponse;
+import com.example.cache.Cacheable;
 import com.example.dao.FoodDao;
 import org.springframework.stereotype.Service;
 
@@ -40,6 +41,7 @@ public class FoodServiceImpl implements FoodService {
   }
 
   @Override
+  @Cacheable("food-query-one")
   public FoodResponse queryOne(String foodType) {
     if (foodType == null || foodType.isBlank()) {
       return null;
@@ -48,11 +50,13 @@ public class FoodServiceImpl implements FoodService {
   }
 
   @Override
+  @Cacheable("food-query-all")
   public List<FoodResponse> queryAll() {
     return foodDao.findAll();
   }
 
   @Override
+  @Cacheable("food-query-search")
   public List<FoodResponse> search(String keyword) {
     return foodDao.search(keyword);
   }
